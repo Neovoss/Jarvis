@@ -26,3 +26,12 @@ def test_detect_switch_none_for_unrelated_text():
 def test_confirmation_lines_exist_for_each_persona():
     assert confirmation_line("jarvis")
     assert confirmation_line("ultron")
+
+
+def test_detect_switch_does_not_false_positive_on_substring():
+    # "ultron ol" is in SWITCH_PHRASES but shouldn't match "Ultron olayını anlat"
+    assert detect_persona_switch("Ultron olayını anlat") is None
+    # "jarvis ol" is in SWITCH_PHRASES but shouldn't match "Jarvis olmasa ne yapardık"
+    assert detect_persona_switch("Jarvis olmasa ne yapardık") is None
+    # "ultron moduna geç" shouldn't match arbitrary text containing these words
+    assert detect_persona_switch("ultron modunun değeri nedir?") is None

@@ -58,11 +58,15 @@ _CONFIRMATIONS = {
 }
 
 
+import re
+
+
 def detect_persona_switch(text: str) -> str | None:
     lowered = text.lower().strip()
     for persona_name, phrases in SWITCH_PHRASES.items():
         for phrase in phrases:
-            if phrase in lowered:
+            pattern = r"\b" + re.escape(phrase) + r"\b"
+            if re.search(pattern, lowered):
                 return persona_name
     return None
 
