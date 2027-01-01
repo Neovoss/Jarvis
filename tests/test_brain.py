@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from brain import EMPTY_REPLY_FALLBACK, Brain
+from brain import EMPTY_REPLY_FALLBACK, MAX_ITERATIONS, Brain
 
 
 def _text_block(text):
@@ -145,7 +145,7 @@ def test_ask_returns_fallback_on_empty_text_response():
 
 def test_ask_stops_after_max_iterations_of_pause_turn():
     responses = [
-        SimpleNamespace(stop_reason="pause_turn", content=[_text_block("ara")]) for _ in range(20)
+        SimpleNamespace(stop_reason="pause_turn", content=[_text_block("ara")]) for _ in range(MAX_ITERATIONS)
     ]
     client = FakeClient(responses)
     brain = Brain(persona_name="jarvis", client=client)
@@ -153,4 +153,13 @@ def test_ask_stops_after_max_iterations_of_pause_turn():
     result = brain.ask("çok uzun bir soru")
 
     assert result == EMPTY_REPLY_FALLBACK
-    assert len(client.messages.calls) == 20
+    assert len(client.messages.calls) == MAX_ITERATIONS
+
+
+def test_missing_api_key_gives_guidance_instead_of_crashing(monkeypatch):
+    monkeypatch.setattr("brain.config.ANTHROPIC_API_KEY", "")
+    brain = Brain()
+
+    assert ".env" in brain.ask("merhaba")
+    assert brain.last_ask_failed is True
+    assert brain.history == []

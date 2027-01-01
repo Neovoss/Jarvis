@@ -151,3 +151,20 @@ def test_stop_recording_returns_turkish_error_when_transcribe_or_handle_input_fa
     assert result["persona"] == "jarvis"
     assert result["reply"] == "Bir hata oluştu: boom"
     assert result["transcript"] == ""
+
+
+def test_failed_brain_reply_is_flagged_not_ok():
+    jarvis = FakeJarvis()
+    jarvis.last_input_failed = True
+    api = Api(jarvis, recorder=FakeRecorder(), transcribe_fn=lambda path: "selam")
+
+    assert api.send_text("selam")["ok"] is False
+    assert api.stop_recording()["ok"] is False
+
+
+def test_get_voice_state_reports_thread_and_playback():
+    jarvis = FakeJarvis()
+    jarvis.is_voice_active = lambda: True
+    api = Api(jarvis, recorder=FakeRecorder(), is_playing_fn=lambda: False)
+
+    assert api.get_voice_state() == {"active": True, "playing": False}

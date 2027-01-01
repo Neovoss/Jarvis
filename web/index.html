@@ -5,35 +5,60 @@
 <title>Jarvis</title>
 <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body class="booting" data-mode="idle">
+  <div class="backdrop" aria-hidden="true"></div>
+
   <div class="hud-window">
     <div class="chrome">
       <span class="id"><span class="status-dot"></span><span id="idLabel">JARVIS</span></span>
       <span class="clock" id="clock">00:00:00</span>
     </div>
 
+    <div class="stats" id="stats" aria-label="Bilgisayarın durumu"></div>
+
+    <div class="watch-bar" id="watchBar" hidden>
+      <span class="rec" aria-hidden="true"></span>
+      <span class="watch-text" id="watchText"></span>
+      <button type="button" id="watchStopBtn">Durdur</button>
+    </div>
+
     <div class="persona-row">
-      <span class="label">KİMLİK</span>
       <div class="mode-toggle" role="group" aria-label="Persona seçimi">
         <button type="button" id="personaJarvisBtn" class="active">JARVIS</button>
         <button type="button" id="personaUltronBtn">ULTRON</button>
       </div>
+      <button type="button" class="live-btn" id="liveBtn" aria-pressed="false" aria-controls="livePanel">CANLI</button>
     </div>
 
     <div class="core-area">
-      <canvas id="orb" width="256" height="256" aria-hidden="true"></canvas>
-      <span class="core-label" id="coreLabel">Hazır, komutunu bekliyorum.</span>
+      <canvas id="orb" aria-hidden="true"></canvas>
+      <span class="core-label" id="coreLabel" role="status">Hazır, komutunu bekliyorum.</span>
     </div>
+
+    <section class="live-panel" id="livePanel" aria-label="Canlı izleme" hidden>
+      <div class="live-view" id="liveView" hidden>
+        <img id="liveImage" alt="Jarvis'in son gördüğü görüntü" />
+        <span class="live-mark" id="liveMark" hidden></span>
+      </div>
+      <p class="live-caption" id="liveCaption">Jarvis henüz ekrana bakmadı.</p>
+      <ol class="live-steps" id="liveSteps"></ol>
+      <p class="live-caption" id="liveMic"></p>
+    </section>
 
     <div class="transcript" id="chatLog"></div>
 
     <div class="input-bar">
-      <input type="text" id="textInput" placeholder="Bir komut yaz veya mikrofona bas…" aria-label="Komut" />
-      <button class="mic-btn" type="button" id="micBtn" aria-label="Mikrofon">●</button>
-      <button class="send-btn" type="button" id="sendBtn" aria-label="Gönder">➤</button>
+      <input type="text" id="textInput" placeholder="Bir komut yaz veya mikrofona bas…" aria-label="Komut" autocomplete="off" />
+      <button class="mic-btn" type="button" id="micBtn" aria-label="Mikrofon">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+      </button>
+      <button class="send-btn" type="button" id="sendBtn" aria-label="Gönder">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
     </div>
   </div>
 
+  <script src="orb.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

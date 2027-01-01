@@ -1,3 +1,6 @@
+import wave
+
+import numpy as np
 from faster_whisper import WhisperModel
 
 import config
@@ -12,7 +15,18 @@ def get_model() -> WhisperModel:
     return _model
 
 
+def _load_wav(audio_path: str):
+    """Recorder'ın 16 kHz mono int16 kaydını okur.
+
+    Dosya yolu doğrudan verilirse faster-whisper onu PyAV ile açar; PyAV 19
+    ile uyumsuz olduğu için hata verir.
+    """
+    with wave.open(audio_path, "rb") as wf:
+        samples = np.frombuffer(wf.readframes(wf.getnframes()), dtype="int16")
+    return samples.astype("float32") / 32768
+
+
 def transcribe(audio_path: str) -> str:
     model = get_model()
-    segments, _info = model.transcribe(audio_path, language="tr")
+    segments, _info = model.transcribe(_load_wav(audio_path), language="tr", hotwords="Jarvis Ultron")
     return " ".join(segment.text.strip() for segment in segments).strip()

@@ -8,6 +8,8 @@ from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume
 
 def _get_volume_interface():
     devices = AudioUtilities.GetSpeakers()
+    if hasattr(devices, "EndpointVolume"):  # yeni pycaw sürümleri
+        return devices.EndpointVolume
     interface = devices.Activate(IAudioEndpointVolume._iid_, CLSCTX_ALL, None)
     return interface.QueryInterface(IAudioEndpointVolume)
 

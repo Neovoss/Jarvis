@@ -1,4 +1,7 @@
+import wave
 from types import SimpleNamespace
+
+import numpy as np
 
 from audio import stt
 
@@ -13,19 +16,27 @@ class FakeModel:
         self._segments = segments
         self.calls = []
 
-    def transcribe(self, audio_path, language):
-        self.calls.append((audio_path, language))
+    def transcribe(self, audio, language, hotwords):
+        self.calls.append((audio, language))
         return self._segments, SimpleNamespace(language=language)
 
 
-def test_transcribe_joins_segment_text(monkeypatch):
+def test_transcribe_joins_segment_text(monkeypatch, tmp_path):
+    path = str(tmp_path / "kayit.wav")
+    with wave.open(path, "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(16000)
+        wf.writeframes(np.array([0, 16384], dtype="int16").tobytes())
     fake_model = FakeModel([FakeSegment("  Chrome'u  "), FakeSegment(" aç ")])
     monkeypatch.setattr(stt, "get_model", lambda: fake_model)
 
-    result = stt.transcribe("kayit.wav")
+    result = stt.transcribe(path)
 
     assert result == "Chrome'u aç"
-    assert fake_model.calls == [("kayit.wav", "tr")]
+    (audio, language), = fake_model.calls
+    assert audio.tolist() == [0.0, 0.5]
+    assert language == "tr"
 
 
 def test_get_model_is_cached(monkeypatch):

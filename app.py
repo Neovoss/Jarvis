@@ -1,20 +1,39 @@
 import os
+import sys
 import threading
+
+PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
+WEB_DIR = os.path.join(PROJECT_DIR, "web")
+ICON_PATH = os.path.join(PROJECT_DIR, "assets", "jarvis.ico")
+
+# pythonw.exe konsolsuz çalışır: stdout/stderr None olur ve ekrana yazmaya
+# çalışan kütüphaneler (ör. model indirme çubuğu) hata verir.
+if sys.stderr is None:
+    sys.stdout = sys.stderr = open(
+        os.path.join(PROJECT_DIR, "jarvis.log"), "w", encoding="utf-8", buffering=1
+    )
 
 import webview
 
 import config
+import single_instance
 from audio.tts import speak
 from jarvis_core import Jarvis
+from tools import health
+from tools.watch import watcher
 from tray import build_tray_icon, register_hotkey
 from ui_bridge import Api
 
-WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
-
 
 def main():
+    show_event = single_instance.acquire()
+    if show_event is None:
+        return
+
     jarvis = Jarvis(speak_fn=speak, default_persona=config.DEFAULT_PERSONA)
     api = Api(jarvis)
+    watcher.client = jarvis.brain.client
+    watcher.on_alert = jarvis.alert
 
     window = webview.create_window(
         "Jarvis",
@@ -22,27 +41,49 @@ def main():
         js_api=api,
         width=460,
         height=760,
+        min_size=(380, 600),
+        background_color="#060a10",
         frameless=False,
         easy_drag=True,
     )
 
-    state = {"hidden": False}
+    state = {"hidden": False, "minimized": False}
+    window.events.minimized += lambda: state.update(minimized=True)
+    window.events.restored += lambda: state.update(minimized=False)
+
+    def set_animating(visible):
+        window.evaluate_js(f"window.setHudVisible({str(visible).lower()})")
+
+    def show_window():
+        window.show()
+        if state["minimized"]:
+            window.restore()
+        window.on_top = True
+        window.on_top = False
+        state.update(hidden=False, minimized=False)
+        set_animating(True)
 
     def toggle_window():
         if state["hidden"]:
-            window.show()
+            show_window()
         else:
+            set_animating(False)
             window.hide()
-        state["hidden"] = not state["hidden"]
+            state["hidden"] = True
 
     def quit_app():
         window.destroy()
 
     icon = build_tray_icon(on_toggle_window=toggle_window, on_quit=quit_app)
     register_hotkey(config.HOTKEY, toggle_window)
+    register_hotkey(config.STOP_HOTKEY, api.stop_speaking)
+    single_instance.on_show_request(show_event, show_window)
 
     threading.Thread(target=icon.run, daemon=True).start()
-    webview.start()
+    on_health = jarvis.alert if config.HEALTH_ALERTS else lambda text: None
+    threading.Thread(target=health.monitor, args=(on_health,), daemon=True).start()
+    webview.start(icon=ICON_PATH)
+    watcher.stop()  # kamera açık kalmasın
 
 
 if __name__ == "__main__":
