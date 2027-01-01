@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from brain import Brain
+from brain import EMPTY_REPLY_FALLBACK, Brain
 
 
 def _text_block(text):
@@ -65,3 +65,92 @@ def test_set_persona_changes_system_prompt():
 
     assert brain.persona_name == "ultron"
     assert "ULTRON" in brain._system_prompt()
+
+
+def test_ask_uses_16000_max_tokens():
+    response = SimpleNamespace(stop_reason="end_turn", content=[_text_block("Tamam.")])
+    client = FakeClient([response])
+    brain = Brain(persona_name="jarvis", client=client)
+
+    brain.ask("selam")
+
+    assert client.messages.calls[0]["max_tokens"] == 16000
+
+
+class FakeMessagesRaising:
+    def __init__(self, exc):
+        self._exc = exc
+        self.calls = []
+
+    def create(self, **kwargs):
+        self.calls.append(kwargs)
+        raise self._exc
+
+
+class FakeClientRaising:
+    def __init__(self, exc):
+        self.messages = FakeMessagesRaising(exc)
+
+
+def test_ask_returns_turkish_error_and_reverts_history_on_api_exception():
+    client = FakeClientRaising(RuntimeError("boom"))
+    brain = Brain(persona_name="jarvis", client=client)
+
+    result = brain.ask("selam")
+
+    assert result == "Bağlantı sırasında bir hata oluştu: boom"
+    # The dangling user turn must be removed so history stays consistent.
+    assert brain.history == []
+
+
+def test_ask_after_api_exception_leaves_clean_history_for_next_call():
+    client = FakeClientRaising(RuntimeError("boom"))
+    brain = Brain(persona_name="jarvis", client=client)
+
+    brain.ask("selam")
+
+    # Swap in a working client and verify the next ask() starts from a
+    # clean slate (no leftover dangling user turn from the failed call).
+    response = SimpleNamespace(stop_reason="end_turn", content=[_text_block("Merhaba!")])
+    brain.client = FakeClient([response])
+
+    result = brain.ask("tekrar selam")
+
+    assert result == "Merhaba!"
+    assert len(brain.history) == 2
+    assert brain.history[0] == {"role": "user", "content": "tekrar selam"}
+
+
+def test_ask_continues_on_pause_turn_instead_of_returning_early():
+    pause_response = SimpleNamespace(stop_reason="pause_turn", content=[_text_block("ara sonuç")])
+    final_response = SimpleNamespace(stop_reason="end_turn", content=[_text_block("Tam cevap.")])
+    client = FakeClient([pause_response, final_response])
+    brain = Brain(persona_name="jarvis", client=client)
+
+    result = brain.ask("uzun bir soru")
+
+    assert result == "Tam cevap."
+    assert len(client.messages.calls) == 2
+
+
+def test_ask_returns_fallback_on_empty_text_response():
+    response = SimpleNamespace(stop_reason="end_turn", content=[])
+    client = FakeClient([response])
+    brain = Brain(persona_name="jarvis", client=client)
+
+    result = brain.ask("selam")
+
+    assert result == EMPTY_REPLY_FALLBACK
+
+
+def test_ask_stops_after_max_iterations_of_pause_turn():
+    responses = [
+        SimpleNamespace(stop_reason="pause_turn", content=[_text_block("ara")]) for _ in range(20)
+    ]
+    client = FakeClient(responses)
+    brain = Brain(persona_name="jarvis", client=client)
+
+    result = brain.ask("çok uzun bir soru")
+
+    assert result == EMPTY_REPLY_FALLBACK
+    assert len(client.messages.calls) == 20
