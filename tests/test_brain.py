@@ -160,6 +160,6 @@ def test_missing_api_key_gives_guidance_instead_of_crashing(monkeypatch):
     monkeypatch.setattr("brain.config.ANTHROPIC_API_KEY", "")
     brain = Brain()
 
-    assert ".env" in brain.ask("merhaba")
+    assert "anahtarı" in brain.ask("merhaba")
     assert brain.last_ask_failed is True
     assert brain.history == []

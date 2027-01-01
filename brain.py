@@ -41,9 +41,11 @@ VOICE_PROMPT = (
     "alır; sen aracı doğrudan çağır. Onaylanmamış bir işlemi yapılmış gibi anlatma."
 )
 MISSING_KEY_REPLY = (
-    "API anahtarı bulunamadı. Jarvis klasöründeki .env dosyasına "
-    "ANTHROPIC_API_KEY değerini ekleyip beni yeniden başlat."
+    "Çalışmam için bir Claude API anahtarı gerekiyor. Aşağıdaki kutuya yapıştırıp Kaydet'e bas."
 )
+
+
+INVALID_KEY_REPLY = "API anahtarın geçersiz. Aşağıdaki kutuya doğrusunu yapıştırıp Kaydet'e bas."
 
 
 class Brain:
@@ -53,6 +55,7 @@ class Brain:
         if client is None and not self.missing_key:
             client = anthropic.Anthropic(api_key=config.ANTHROPIC_API_KEY)
         self.client = client
+        self.key_rejected = False
         self.last_ask_failed = False
         self.history: list = []
         self.voice_mode = False
@@ -61,6 +64,24 @@ class Brain:
         self._saw_screen = False
         self._stop = threading.Event()
         self._notes: list = []  # kullanıcıya kendiliğinden söylenenler
+
+    def use_api_key(self, key: str) -> str:
+        """Anahtarı ücretsiz bir istekle dener, çalışıyorsa kaydeder; sorunu (yoksa "") döner."""
+        key = key.strip(" \t\r\n\"'.")
+        if not key.startswith("sk-ant-") or not key.isascii() or any(c.isspace() for c in key):
+            return "Bu bir API anahtarına benzemiyor. Anahtar sk-ant- ile başlar."
+        client = anthropic.Anthropic(api_key=key)
+        try:
+            client.with_options(timeout=20).models.retrieve(config.MODEL)
+        except anthropic.AuthenticationError:
+            return "Anahtar kabul edilmedi. Tamamını kopyaladığından emin ol."
+        except anthropic.APIConnectionError:
+            return "İnternete bağlanılamadı, anahtar denenemedi."
+        except anthropic.APIStatusError as exc:
+            return f"Anahtar denenemedi: {exc.message}"
+        config.save_api_key(key)
+        self.client, self.missing_key, self.key_rejected = client, False, False
+        return ""
 
     def stop(self) -> None:
         """Süren işi bir sonraki adımdan önce durdurur."""
@@ -168,6 +189,9 @@ class Brain:
             except Exception as exc:
                 del self.history[history_before:]
                 self.last_ask_failed = True
+                if isinstance(exc, anthropic.AuthenticationError):
+                    self.key_rejected = True
+                    return INVALID_KEY_REPLY
                 if confirmed:
                     return f"{confirmed} Ama sonrasında bir bağlantı hatası oluştu: {exc}"
                 return f"Bağlantı sırasında bir hata oluştu: {exc}"

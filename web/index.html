@@ -47,6 +47,15 @@
 
     <div class="transcript" id="chatLog"></div>
 
+    <form class="key-form" id="keyForm" hidden>
+      <label for="keyInput">Claude API anahtarı</label>
+      <div class="key-row">
+        <input type="password" id="keyInput" placeholder="sk-ant-…" autocomplete="off" spellcheck="false" />
+        <button type="submit" id="keySaveBtn">Kaydet</button>
+      </div>
+      <p id="keyMessage" role="status">Anahtarı platform.claude.com adresinde, API Keys bölümünden alabilirsin. Yalnızca bu bilgisayara kaydedilir.</p>
+    </form>
+
     <div class="input-bar">
       <input type="text" id="textInput" placeholder="Bir komut yaz veya mikrofona bas…" aria-label="Komut" autocomplete="off" />
       <button class="mic-btn" type="button" id="micBtn" aria-label="Mikrofon">

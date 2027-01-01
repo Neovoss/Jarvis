@@ -1,12 +1,22 @@
 import os
 
-from dotenv import load_dotenv
+from dotenv import load_dotenv, set_key
 
-load_dotenv()
+from paths import ENV_PATH
+
+load_dotenv(ENV_PATH)
 
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "").strip()
 if ANTHROPIC_API_KEY == "sk-ant-...":  # .env.example'daki örnek değer
     ANTHROPIC_API_KEY = ""
+
+
+def save_api_key(key: str) -> None:
+    global ANTHROPIC_API_KEY
+    set_key(ENV_PATH, "ANTHROPIC_API_KEY", key, quote_mode="never", encoding="utf-8")
+    ANTHROPIC_API_KEY = key
+
+
 HOTKEY = os.environ.get("JARVIS_HOTKEY", "ctrl+alt+j")
 AUTO_LISTEN = os.environ.get("JARVIS_AUTO_LISTEN", "1").strip() != "0"
 WATCH_MODEL = os.environ.get("JARVIS_WATCH_MODEL", "claude-haiku-5-5")

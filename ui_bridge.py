@@ -40,7 +40,16 @@ class Api:
         result = {"persona": self.jarvis.persona, "reply": reply, **extra}
         if getattr(self.jarvis, "last_input_failed", False):
             result["ok"] = False
+        if getattr(getattr(self.jarvis, "brain", None), "key_rejected", False):
+            result["need_key"] = True
         return result
+
+    def save_api_key(self, key: str) -> str:
+        """Sorunu, kaydedildiyse "" döner."""
+        problem = self.jarvis.brain.use_api_key(key)
+        if not problem:
+            watcher.client = self.jarvis.brain.client
+        return problem
 
     def send_text(self, text: str) -> dict:
         try:

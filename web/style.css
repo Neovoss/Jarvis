@@ -324,6 +324,30 @@ body[data-mode="error"] canvas#orb{ animation: shake 0.45s linear; }
 .bubble.pending i:nth-child(3){ animation-delay: 0.28s; }
 @keyframes dot{ 0%, 60%, 100%{ opacity: 0.3; } 30%{ opacity: 1; transform: translateY(-4px); } }
 
+/* ---- API anahtarı ---- */
+.key-form{ padding: 12px 16px; border-top: 1px solid var(--border); font-size: 12px; }
+.key-row{ display: flex; gap: 8px; margin: 6px 0; }
+.key-row input{
+  flex: 1;
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font: 13px var(--mono);
+}
+.key-row button{
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #04131a;
+  font: 600 13px var(--sans);
+  cursor: pointer;
+}
+.key-form p{ margin: 0; color: var(--text-muted); line-height: 1.4; }
+
 /* ---- giriş çubuğu ---- */
 .input-bar{
   display: flex;

@@ -3,9 +3,17 @@
 Türkçe sesli/yazılı komutlarla PC'ni yöneten, Jarvis/Ultron persona
 geçişli masaüstü asistanı.
 
-Python 3.11+ gerektirir.
-
 ## Kurulum
+
+`JarvisKurulum.exe` dosyasını çalıştır; Python gerekmez. İlk açılışta Claude
+API anahtarını sorar. Ayarlar ve günlük `%APPDATA%\Jarvis` klasöründe durur.
+
+Kurulum dosyasını üretmek için (Inno Setup 6 gerekir):
+`powershell -ExecutionPolicy Bypass -File installer\build.ps1`
+
+## Kaynak koddan çalıştırma
+
+Python 3.11+ gerektirir.
 
 1. `python -m venv .venv`
 2. `.venv\Scripts\pip install -r requirements.txt`

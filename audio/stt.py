@@ -1,9 +1,11 @@
+import os
 import wave
 
 import numpy as np
 from faster_whisper import WhisperModel
 
 import config
+from paths import APP_DIR
 
 _model = None
 
@@ -11,7 +13,10 @@ _model = None
 def get_model() -> WhisperModel:
     global _model
     if _model is None:
-        _model = WhisperModel(config.STT_MODEL_SIZE, device="cpu", compute_type="int8")
+        # Kurulumla gelen model varsa indirmeye gerek kalmaz.
+        bundled = os.path.join(APP_DIR, "models", config.STT_MODEL_SIZE)
+        source = bundled if os.path.isdir(bundled) else config.STT_MODEL_SIZE
+        _model = WhisperModel(source, device="cpu", compute_type="int8")
     return _model
 
 

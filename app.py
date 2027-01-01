@@ -2,15 +2,16 @@ import os
 import sys
 import threading
 
-PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
-WEB_DIR = os.path.join(PROJECT_DIR, "web")
-ICON_PATH = os.path.join(PROJECT_DIR, "assets", "jarvis.ico")
+from paths import APP_DIR, DATA_DIR
+
+WEB_DIR = os.path.join(APP_DIR, "web")
+ICON_PATH = os.path.join(APP_DIR, "assets", "jarvis.ico")
 
 # pythonw.exe konsolsuz çalışır: stdout/stderr None olur ve ekrana yazmaya
 # çalışan kütüphaneler (ör. model indirme çubuğu) hata verir.
 if sys.stderr is None:
     sys.stdout = sys.stderr = open(
-        os.path.join(PROJECT_DIR, "jarvis.log"), "w", encoding="utf-8", buffering=1
+        os.path.join(DATA_DIR, "jarvis.log"), "w", encoding="utf-8", buffering=1
     )
 
 import webview
@@ -87,4 +88,7 @@ def main():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--self-test"]:
+        import selftest
+        sys.exit(selftest.run(sys.argv[2]))
     main()

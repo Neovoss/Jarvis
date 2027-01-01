@@ -5,3 +5,6 @@ __pycache__/
 *.wav
 *.mp3
 jarvis.log
+/build/
+/dist/
+/models/

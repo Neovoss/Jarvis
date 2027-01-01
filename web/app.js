@@ -138,6 +138,7 @@ async function runCommand(request, quiet = false){
   if(result.transcript) addBubble(result.transcript, 'user');
   applyPersona(result.persona);
 
+  if(result.need_key) showKeyForm();
   const failed = result.ok === false;
   typeReply(result.reply, failed);
   setBusy(false);
@@ -347,6 +348,37 @@ liveBtn.addEventListener('click', () => {
 });
 $('watchStopBtn').addEventListener('click', () => window.pywebview.api.stop_watch());
 
+/* ---- API anahtarı ---- */
+const keyForm = $('keyForm');
+const keyInput = $('keyInput');
+const keySaveBtn = $('keySaveBtn');
+
+function showKeyForm(){
+  keyForm.hidden = false;
+  keyInput.focus();
+}
+
+keyForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if(!keyInput.value.trim()) return;
+  keySaveBtn.disabled = true;
+  $('keyMessage').textContent = 'Anahtar deneniyor…';
+  let problem;
+  try{
+    problem = await window.pywebview.api.save_api_key(keyInput.value);
+  } catch (err) {
+    problem = `Kaydedilemedi: ${err.message || err}`;
+  }
+  keySaveBtn.disabled = false;
+  $('keyMessage').textContent = problem;
+  if(problem) return;
+  keyInput.value = '';
+  keyForm.hidden = true;
+  typeReply('Anahtar kaydedildi, hazırım.', false);
+  textInput.focus();
+  if(!conversing && !busy && await window.pywebview.api.get_auto_listen()) converse();
+});
+
 /* ---- açılış ve görünürlük ---- */
 window.setHudVisible = visible => {
   document.body.classList.toggle('paused', !visible);
@@ -360,7 +392,10 @@ window.addEventListener('pywebviewready', async () => {
   followLive();
   const notice = await window.pywebview.api.get_startup_notice();
   await sleep(Orb.bootMs);
-  if(notice) typeReply(notice, true);
   textInput.focus();
+  if(notice){
+    typeReply(notice, true);
+    showKeyForm();
+  }
   if(!conversing && !busy && await window.pywebview.api.get_auto_listen()) converse();
 });
