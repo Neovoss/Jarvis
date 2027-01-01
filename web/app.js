@@ -48,13 +48,31 @@ textInput.addEventListener('keydown', (event) => {
   if(event.key === 'Enter') sendText();
 });
 
+window.addEventListener('pywebviewready', async () => {
+  const persona = await window.pywebview.api.get_persona();
+  applyPersona(persona);
+});
+
 let recording = false;
 micBtn.addEventListener('click', async () => {
   if(!recording){
     recording = true;
     micBtn.classList.add('active');
     coreLabel.textContent = 'Dinliyorum…';
-    await window.pywebview.api.start_recording();
+    try{
+      const result = await window.pywebview.api.start_recording();
+      if(!result || !result.ok){
+        recording = false;
+        micBtn.classList.remove('active');
+        coreLabel.textContent = 'Mikrofon kullanılamıyor, yazarak devam edebilirsin.';
+        setTimeout(() => { coreLabel.textContent = 'Hazır, komutunu bekliyorum.'; }, 2000);
+      }
+    } catch (err) {
+      recording = false;
+      micBtn.classList.remove('active');
+      coreLabel.textContent = 'Mikrofon kullanılamıyor, yazarak devam edebilirsin.';
+      setTimeout(() => { coreLabel.textContent = 'Hazır, komutunu bekliyorum.'; }, 2000);
+    }
   } else {
     recording = false;
     micBtn.classList.remove('active');
@@ -69,9 +87,11 @@ micBtn.addEventListener('click', async () => {
 
 personaJarvisBtn.addEventListener('click', async () => {
   const result = await window.pywebview.api.send_text("jarvis'e geç");
+  addBubble(result.reply, 'jarvis');
   applyPersona(result.persona);
 });
 personaUltronBtn.addEventListener('click', async () => {
   const result = await window.pywebview.api.send_text("ultron'a geç");
+  addBubble(result.reply, 'jarvis');
   applyPersona(result.persona);
 });

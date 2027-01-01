@@ -24,5 +24,11 @@ def test_app_js_calls_pywebview_api():
         "window.pywebview.api.send_text",
         "window.pywebview.api.start_recording",
         "window.pywebview.api.stop_recording",
+        "window.pywebview.api.get_persona",
     ]:
         assert call in js, f"{call} app.js içinde bulunamadı"
+
+
+def test_app_js_syncs_persona_on_pywebviewready():
+    js = (WEB_DIR / "app.js").read_text(encoding="utf-8")
+    assert "pywebviewready" in js, "pywebviewready listener app.js içinde bulunamadı"
