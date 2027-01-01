@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<title>Jarvis</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="hud-window">
+    <div class="chrome">
+      <span class="id"><span class="status-dot"></span><span id="idLabel">JARVIS</span></span>
+      <span class="clock" id="clock">00:00:00</span>
+    </div>
+
+    <div class="persona-row">
+      <span class="label">KİMLİK</span>
+      <div class="mode-toggle" role="group" aria-label="Persona seçimi">
+        <button type="button" id="personaJarvisBtn" class="active">JARVIS</button>
+        <button type="button" id="personaUltronBtn">ULTRON</button>
+      </div>
+    </div>
+
+    <div class="core-area">
+      <canvas id="orb" width="256" height="256" aria-hidden="true"></canvas>
+      <span class="core-label" id="coreLabel">Hazır, komutunu bekliyorum.</span>
+    </div>
+
+    <div class="transcript" id="chatLog"></div>
+
+    <div class="input-bar">
+      <input type="text" id="textInput" placeholder="Bir komut yaz veya mikrofona bas…" aria-label="Komut" />
+      <button class="mic-btn" type="button" id="micBtn" aria-label="Mikrofon">●</button>
+      <button class="send-btn" type="button" id="sendBtn" aria-label="Gönder">➤</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
