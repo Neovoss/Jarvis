@@ -32,12 +32,19 @@ akıllı ev entegrasyonu, mobil uygulama, çoklu kullanıcı desteği.
 
 ### Bileşenler
 
-1. **Tetikleme katmanı** (`trigger.py`)
+1. **Tetikleme ve arayüz katmanı** (`trigger.py`, `ui/`)
    - Sistem tepsisi simgesi (`pystray`)
-   - Global kısayol tuşu (`keyboard` kütüphanesi) ile dinlemeyi
-     başlat/durdur
-   - Küçük bir metin sohbet penceresi (`customtkinter`) — sesle aynı motoru
-     kullanır
+   - Global kısayol tuşu (`keyboard` kütüphanesi) ile pencereyi
+     göster/gizle ve dinlemeyi başlat/durdur
+   - Arayüz: `pywebview` ile Windows'un yerleşik WebView2 motorunda
+     render edilen özel bir HTML/CSS/JS arayüzü (Python backend'e
+     `pywebview` köprüsüyle bağlanır). Görsel stil:
+     - Koyu tema, cam efekti (glassmorphism), ince neon-mavi vurgular
+       (Iron Man HUD hissi)
+     - Ortada, dinlerken/konuşurken animasyonlu dalga/nabız efekti veren
+       bir "Jarvis çekirdeği"
+     - Akıcı geçişli sohbet balonlarıyla konuşma geçmişi
+   - Sesle yazı aynı motoru ve aynı pencereyi kullanır
 
 2. **Ses girişi/çıkışı** (`audio.py`)
    - Mikrofon kaydı: `sounddevice`
@@ -119,5 +126,5 @@ işlemleri gibi yan etkisi taklit edilebilen/mock'lanabilen kısımlar için).
 ## Bağımlılıklar
 
 `anthropic`, `faster-whisper`, `edge-tts`, `sounddevice`, `pygame`,
-`pystray`, `customtkinter`, `keyboard`, `send2trash`, `pycaw`,
+`pystray`, `pywebview`, `keyboard`, `send2trash`, `pycaw`,
 `screen-brightness-control`, `psutil`, `python-dotenv`
