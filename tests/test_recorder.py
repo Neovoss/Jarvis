@@ -47,5 +47,6 @@ def test_start_creates_stream_and_stop_writes_wav(monkeypatch):
     assert stream.closed is True
     with wave.open(wav_path, "rb") as wf:
         assert wf.getnchannels() == 1
+        assert wf.getsampwidth() == 2
         assert wf.getframerate() == 16000
         assert wf.getnframes() == 1600
