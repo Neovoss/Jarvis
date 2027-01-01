@@ -1,0 +1,15 @@
+anthropic>=0.40.0
+faster-whisper>=1.0.3
+edge-tts>=6.1.19
+sounddevice>=0.5.0
+pygame>=2.6.0
+pystray>=0.19.5
+pywebview>=5.3.2
+keyboard>=0.13.5
+send2trash>=1.8.3
+pycaw>=20240210
+comtypes>=1.4.5
+screen-brightness-control>=0.24.1
+psutil>=6.0.0
+python-dotenv>=1.0.1
+pytest>=8.3.0
