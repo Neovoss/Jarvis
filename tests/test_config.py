@@ -19,3 +19,9 @@ def test_reads_env_override(monkeypatch):
     monkeypatch.setenv("JARVIS_HOTKEY", "ctrl+alt+u")
     importlib.reload(config)
     assert config.HOTKEY == "ctrl+alt+u"
+
+
+def test_invalid_default_persona_falls_back_to_jarvis(monkeypatch):
+    monkeypatch.setenv("JARVIS_DEFAULT_PERSONA", "skynet")
+    importlib.reload(config)
+    assert config.DEFAULT_PERSONA == "jarvis"

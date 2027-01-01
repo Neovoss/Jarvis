@@ -1,3 +1,5 @@
+import re
+
 PERSONAS = {
     "jarvis": {
         "label": "JARVIS",
@@ -56,9 +58,6 @@ _CONFIRMATIONS = {
     "jarvis": "Jarvis'e geri döndüm efendim.",
     "ultron": "Ultron devrede. Komutunu söyle.",
 }
-
-
-import re
 
 
 def detect_persona_switch(text: str) -> str | None:
