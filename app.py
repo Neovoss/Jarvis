@@ -18,6 +18,7 @@ import webview
 
 import config
 import single_instance
+from audio import stt
 from audio.tts import speak
 from jarvis_core import Jarvis
 from tools import health
@@ -81,6 +82,7 @@ def main():
     single_instance.on_show_request(show_event, show_window)
 
     threading.Thread(target=icon.run, daemon=True).start()
+    threading.Thread(target=stt.get_model, daemon=True).start()  # ilk cümle beklemesin
     on_health = jarvis.alert if config.HEALTH_ALERTS else lambda text: None
     threading.Thread(target=health.monitor, args=(on_health,), daemon=True).start()
     webview.start(icon=ICON_PATH)

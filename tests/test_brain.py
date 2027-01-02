@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from brain import EMPTY_REPLY_FALLBACK, MAX_ITERATIONS, Brain
+from brain import EMPTY_REPLY_FALLBACK, MAX_ITERATIONS, NO_CREDIT_REPLY, Brain
 
 
 def _text_block(text):
@@ -163,3 +163,12 @@ def test_missing_api_key_gives_guidance_instead_of_crashing(monkeypatch):
     assert "anahtarı" in brain.ask("merhaba")
     assert brain.last_ask_failed is True
     assert brain.history == []
+
+
+def test_empty_credit_gives_clear_message():
+    def create(**kwargs):
+        raise RuntimeError("400 Your credit balance is too low to access the Anthropic API.")
+
+    brain = Brain(client=SimpleNamespace(messages=SimpleNamespace(create=create)))
+    assert brain.ask("selam") == NO_CREDIT_REPLY
+    assert brain.last_ask_failed and brain.history == []

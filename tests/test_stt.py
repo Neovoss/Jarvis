@@ -16,7 +16,7 @@ class FakeModel:
         self._segments = segments
         self.calls = []
 
-    def transcribe(self, audio, language, hotwords):
+    def transcribe(self, audio, language, **options):
         self.calls.append((audio, language))
         return self._segments, SimpleNamespace(language=language)
 
@@ -39,18 +39,48 @@ def test_transcribe_joins_segment_text(monkeypatch, tmp_path):
     assert language == "tr"
 
 
-def test_get_model_is_cached(monkeypatch):
+class FakeWhisperModel:
     created = []
 
-    class FakeWhisperModel:
-        def __init__(self, size, device, compute_type):
-            created.append((size, device, compute_type))
+    def __init__(self, size, device, compute_type):
+        self.device = device
+        self.created.append((size, device))
 
+    def transcribe(self, audio, **options):
+        if self.device == "cuda" and len(audio) != 16000:
+            raise RuntimeError("CUDA out of memory")
+        return [FakeSegment(self.device)], None
+
+
+def _fresh(monkeypatch, size="auto", gpus=1, libraries=True):
+    import ctranslate2
+
+    monkeypatch.setattr(FakeWhisperModel, "created", [])
     monkeypatch.setattr(stt, "WhisperModel", FakeWhisperModel)
     monkeypatch.setattr(stt, "_model", None)
+    monkeypatch.setattr(stt, "_on_gpu", False)
+    monkeypatch.setattr(stt.config, "STT_MODEL_SIZE", size)
+    monkeypatch.setattr(stt, "_enable_gpu_libraries", lambda: libraries)
+    monkeypatch.setattr(ctranslate2, "get_cuda_device_count", lambda: gpus)
+    return FakeWhisperModel.created
 
-    first = stt.get_model()
-    second = stt.get_model()
 
-    assert first is second
-    assert len(created) == 1
+def test_large_model_runs_on_gpu_and_is_cached(monkeypatch):
+    created = _fresh(monkeypatch)
+    assert stt.get_model() is stt.get_model()
+    assert created == [("large-v3-turbo", "cuda")]
+
+
+def test_small_model_on_cpu_without_gpu_or_libraries(monkeypatch):
+    for missing in ({"gpus": 0}, {"libraries": False}, {"size": "small"}):
+        created = _fresh(monkeypatch, **missing)
+        stt.get_model()
+        assert [device for _size, device in created] == ["cpu"]
+
+
+def test_falls_back_to_cpu_when_gpu_fails_while_running(monkeypatch):
+    created = _fresh(monkeypatch)
+    monkeypatch.setattr(stt, "_load_wav", lambda path: [0.0] * 5)
+    assert stt.transcribe("x.wav") == "cpu"
+    assert stt.transcribe("x.wav") == "cpu"
+    assert [device for _size, device in created] == ["cuda", "cpu"]

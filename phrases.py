@@ -2,20 +2,30 @@
 import re
 from difflib import SequenceMatcher
 
-_CONFIRM = {"evet", "eminim", "onaylıyorum", "onayla"}
-_CONFIRM_EXTRA = {"yap", "sil", "kapat", "taşı", "çalıştır", "tamam", "lütfen", "jarvis", "ultron"}
+# Ses tanımaya ipucu: Türkçe cümlede sık geçen adlar ve İngilizce kelimeler.
+SPEECH_HINT = (
+    "Jarvis, Ultron, Chrome, Firefox, YouTube, Spotify, Discord, Steam, WhatsApp, Instagram, "
+    "GitHub, Visual Studio Code, Windows, Downloads, screenshot, playlist, browser, update, "
+    "meeting, reminder, repository, pull request"
+)
+_CONFIRM = {"evet", "eminim", "onaylıyorum", "onayla", "yes", "confirm"}
+_CONFIRM_EXTRA = {"yap", "sil", "kapat", "taşı", "çalıştır", "tamam", "lütfen", "jarvis", "ultron",
+                  "do", "it", "please"}
 _FAREWELLS = (
     "görüşürüz", "görüşmek üzere", "hoşça kal", "hoşçakal",
     "konuşmayı bitir", "konuşmayı kapat", "dinlemeyi bırak",
+    "goodbye", "good bye", "bye", "see you", "stop listening",
 )
-_FAREWELL_EXTRA = {"tamam", "hadi", "sonra", "teşekkürler", "sağ", "ol", "jarvis", "ultron"}
-_HUSH = {"dur", "sus", "yeter", "kes"}
+_FAREWELL_EXTRA = {"tamam", "hadi", "sonra", "teşekkürler", "sağ", "ol", "jarvis", "ultron",
+                   "okay", "ok", "thanks", "later", "bye"}
+_HUSH = {"dur", "sus", "yeter", "kes", "stop", "quiet", "enough"}
 # Ses tanımanın "Jarvis" yerine sık yazdıkları dahil.
 _NAMES = {"jarvis", "jarviz", "jervis", "carvis", "carviz", "cervis", "cerviz", "çarvis", "ultron"}
 # Whisper, gürültü ya da sessizlikte sık sık bu altyazı cümlelerini üretir.
 _HALLUCINATIONS = (
     "altyazı", "izlediğiniz için teşekkür", "abone ol",
-    "bir sonraki videoda",
+    "bir sonraki videoda", "bu videoyu beğenmeyi",
+    "thank you for watching", "thanks for watching",
 )
 
 
@@ -43,7 +53,7 @@ def is_farewell(text: str) -> bool:
 def is_hush(text: str) -> bool:
     """"Dur", "sus Jarvis": yalnızca susmasını istiyor, cevap beklemiyor."""
     words = set(normalize(text).split())
-    return bool(words & _HUSH) and words <= _HUSH | {"jarvis", "ultron", "tamam"}
+    return bool(words & _HUSH) and words <= _HUSH | {"jarvis", "ultron", "tamam", "be", "it", "please"}
 
 
 def _name_stems(text: str) -> list:
@@ -57,7 +67,7 @@ def calls_jarvis(text: str) -> bool:
 
 def is_only_name(text: str) -> bool:
     words = set(_name_stems(text))
-    return bool(words & _NAMES) and words <= _NAMES | {"hey", "selam", "merhaba"}
+    return bool(words & _NAMES) and words <= _NAMES | {"hey", "selam", "merhaba", "hi", "hello", "okay", "ok"}
 
 
 def is_echo(heard: str, spoken: str) -> bool:
@@ -72,4 +82,22 @@ def is_echo(heard: str, spoken: str) -> bool:
 def is_noise(text: str) -> bool:
     cleaned = normalize(text)
     # "jarvis ultron": ses tanımaya verilen ipucunun sessizlikte geri dönmesi.
+    if len(cleaned.split()) >= 3 and f" {cleaned} " in f" {normalize(SPEECH_HINT)} ":
+        return True
     return cleaned in ("", "jarvis ultron") or any(cleaned.startswith(h) for h in _HALLUCINATIONS)
+
+
+_ENGLISH = set(
+    "the is are am was were i i'm i've i'll you you're your it it's its that's this that there "
+    "to and of for with have has can can't could would will what which how do does did don't "
+    "not no yes my me we done sorry sure opened opening closed closing playing now "
+    "turned turning set started stopped deleted moved saved found here".split()
+)
+
+
+def is_english(text: str) -> bool:
+    """Cevap İngilizce mi? İçinde İngilizce kelime geçen Türkçe cümle sayılmaz."""
+    words = re.findall(r"[^\W\d_]+(?:'[^\W\d_]+)?", text.replace("’", "'").lower())
+    english = sum(word in _ENGLISH for word in words)
+    turkish = sum(bool(re.search("[çğışöü]", word)) for word in words)
+    return english > turkish and english / len(words) > 0.25

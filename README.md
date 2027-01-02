@@ -56,6 +56,22 @@ uygular (dosya silme, uygulama kapatma, bilgisayarı yeniden başlatma
 dahil). Silinen dosyalar kalıcı olarak değil, Geri Dönüşüm Kutusu'na
 gider; yine de ne istediğine dikkat et.
 
+### Onaysız Ultron
+
+`.env` dosyasına `JARVIS_ULTRON_UNLIMITED=1` eklenirse Ultron hiçbir işlemde
+"Emin misin?" diye sormaz; Jarvis sormaya devam eder. Yanlış duyulan bir söz de
+hemen uygulanır, bu yüzden varsayılan olarak kapalıdır.
+
+### Ses tanıma ve İngilizce
+
+Türkçe cümlede İngilizce kelime kullanabilir ya da tamamen İngilizce
+konuşabilirsin; İngilizce sorulara İngilizce cevap verir.
+
+NVIDIA ekran kartı varsa büyük model (`large-v3-turbo`, ilk açılışta yaklaşık
+1,6 GB iner) kartta çalışır, yoksa daha az isabetli `small` modeli işlemcide
+çalışır. `JARVIS_STT_MODEL=small` büyük modeli kapatır. Kurulum dosyası şimdilik
+yalnızca `small` modelini içerir.
+
 ### Mikrofon seçimi
 
 Jarvis bağlı mikrofonların hepsini dinler ve konuştuğunu kullanır. Kulaklık

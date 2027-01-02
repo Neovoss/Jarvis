@@ -11,7 +11,7 @@ def test_defaults_when_env_missing(monkeypatch):
     importlib.reload(config)
     assert config.HOTKEY == "ctrl+alt+j"
     assert config.DEFAULT_PERSONA == "jarvis"
-    assert config.STT_MODEL_SIZE == "small"
+    assert config.STT_MODEL_SIZE == "auto"
     assert config.MODEL == "claude-sonnet-5"
 
 

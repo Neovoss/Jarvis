@@ -5,6 +5,7 @@ import edge_tts
 import pygame
 
 from persona import PERSONAS
+from phrases import is_english
 
 _paused = False
 _stop_count = 0  # stop() çağrıldıkça artar; hazırlanan ses de iptal olur
@@ -60,4 +61,5 @@ def is_playing() -> bool:
 
 def speak(text: str, persona_name: str) -> None:
     persona = PERSONAS[persona_name]
-    asyncio.run(_speak_async(text, persona["voice"], persona["rate"], persona["pitch"]))
+    voice = persona["voice_en"] if is_english(text) else persona["voice"]
+    asyncio.run(_speak_async(text, voice, persona["rate"], persona["pitch"]))
